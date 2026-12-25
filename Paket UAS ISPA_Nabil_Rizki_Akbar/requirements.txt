@@ -1,0 +1,6 @@
+streamlit
+pandas
+numpy
+openpyxl
+xgboost==3.4.1
+scikit-learn

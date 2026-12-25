@@ -1,0 +1,3 @@
+Nama  :
+Judul : Prediksi Kasus ISPA Mingguan di Kalimantan Barat dengan XGBoost Berbasis Riwayat Kasus
+Link drive (open access) :
