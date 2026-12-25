@@ -73,8 +73,16 @@ with tab0:
         return "Rendah" if v < q1 else ("Sedang" if v < q2 else "Tinggi")
     peta["Risiko"] = [risiko(w, v) for w, v in zip(peta.Wilayah, peta.Prediksi)]
     peta["warna"] = peta.Risiko.map({"Rendah": "#2e7d3299", "Sedang": "#f9a82599", "Tinggi": "#c6282899"})
-    st.map(peta, latitude="lat", longitude="lon", size="ukuran", color="warna", zoom=6)
-    st.caption("Warna = tingkat risiko prediksi dibandingkan riwayat wilayahnya sendiri: hijau Rendah (di bawah persentil 33), kuning Sedang, merah Tinggi (di atas persentil 66). Ukuran lingkaran = jumlah prediksi kasus.")
+    import pydeck as pdk
+    warna_rgb = {"Rendah": [46, 125, 50, 190], "Sedang": [249, 168, 37, 190], "Tinggi": [198, 40, 40, 190]}
+    peta["rgba"] = peta.Risiko.map(warna_rgb)
+    lapisan = pdk.Layer("ScatterplotLayer", data=peta, get_position="[lon, lat]", get_radius="ukuran",
+                        get_fill_color="rgba", pickable=True, auto_highlight=True)
+    tooltip = {"html": "<b>{Wilayah}</b><br/>Prediksi: {Prediksi} kasus<br/>Kasus minggu terakhir: {Kasus minggu terakhir}<br/>Perubahan: {Selisih} kasus<br/>Risiko: {Risiko}",
+               "style": {"backgroundColor": "white", "color": "black"}}
+    st.pydeck_chart(pdk.Deck(layers=[lapisan], tooltip=tooltip,
+                             initial_view_state=pdk.ViewState(latitude=0.3, longitude=110.6, zoom=5.6)))
+    st.caption("Warna = tingkat risiko prediksi dibandingkan riwayat wilayahnya sendiri: hijau Rendah (di bawah persentil 33), kuning Sedang, merah Tinggi (di atas persentil 66). Ukuran lingkaran = jumlah prediksi kasus. Arahkan kursor (atau ketuk di HP) ke lingkaran untuk melihat jumlah kasusnya.")
     st.dataframe(peta[["Wilayah", "Prediksi", "Risiko"]], hide_index=True, use_container_width=True)
     st.caption("Prediksi satu minggu ke depan. Pada pengujian, tebakan 'sama dengan minggu lalu' lebih akurat daripada model ini (lihat tab Evaluasi model), jadi gunakan sebagai pembanding, bukan satu-satunya dasar keputusan.")
 
